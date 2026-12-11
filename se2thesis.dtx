@@ -540,6 +540,51 @@
 %   signee, which will be typeset below the signature line.
 % \end{function}
 %
+% \subsection{Declaration of AI usage}\label{sec:doc-se2thesis-aiusage}
+%
+% Theses need to declare the AI-based tools used for them.
+% \DescribeEnv{aiusagetable}
+% The \env{aiusagetable} environment typesets this declaration as a table with
+% the columns \emph{AI-based tool}, \emph{form of use}, \emph{affected parts of
+% the thesis}, and \emph{remarks}.
+% It starts an unnumbered chapter that is listed in the table of contents;
+% we recommend to place it in the |\backmatter| before the bibliography.
+% The headings follow the language of the thesis.
+% \begin{function}{\aitool}
+%   \begin{syntax}
+%     \cmd{\aitool} \marg{name}
+%   \end{syntax}
+%   Start a new tool, for example, |\aitool{ChatGPT (OpenAI)}|.
+% \end{function}
+% \begin{function}{\aiusage}
+%   \begin{syntax}
+%     \cmd{\aiusage} \marg{key-value list}
+%   \end{syntax}
+%   Add a usage of the current tool as a row of the table.
+%   The optional keys are |use|, |parts|, and |remarks|.
+%   We recommend to wrap all values in braces, as values containing a comma
+%   require them.
+% \end{function}
+% \begin{verbatim}
+% \begin{aiusagetable}
+%   \aitool{DeepL Translator}
+%     \aiusage{
+%       use   = {Translation of text passages},
+%       parts = {Entire thesis},
+%     }
+%   \aitool{ChatGPT (OpenAI)}
+%     \aiusage{
+%       use   = {Generation of text suggestions},
+%       parts = {Chapter 1, Section 3.1},
+%     }
+%     \aiusage{
+%       use     = {Questions on the topic of the thesis},
+%       parts   = {Chapter 2},
+%       remarks = {Complete chat history in the appendix},
+%     }
+% \end{aiusagetable}
+% \end{verbatim}
+%
 % \subsection{Research Questions and findings summaries}\label{sec:doc-se2thesis-summaries}
 %
 % Most theses written at our Chair will require the student to provide some
@@ -1712,6 +1757,174 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% \subsection{Declaration of AI usage}
+%
+% We use \pkg{longtable} for page breaks, \pkg{array} for the column
+% specifications, and \pkg{booktabs} for the rules.
+%    \begin{macrocode}
+\RequirePackage{array}
+\RequirePackage{longtable}
+\RequirePackage{booktabs}
+%    \end{macrocode}
+%
+% \begin{macro}{\l_@@_aiusage_body_tl, \l_@@_aitool_tl,
+%   \l_@@_aiusage_use_tl, \l_@@_aiusage_parts_tl, \l_@@_aiusage_remarks_tl,
+%   \l_@@_aiusage_in_env_bool, \l_@@_aitool_new_bool, \l_@@_aitool_first_bool}
+%   The collected rows, the current tool and usage, and some state flags.
+%    \begin{macrocode}
+\tl_new:N \l_@@_aiusage_body_tl
+\tl_new:N \l_@@_aitool_tl
+\tl_new:N \l_@@_aiusage_use_tl
+\tl_new:N \l_@@_aiusage_parts_tl
+\tl_new:N \l_@@_aiusage_remarks_tl
+\bool_new:N \l_@@_aiusage_in_env_bool
+\bool_new:N \l_@@_aitool_new_bool
+\bool_new:N \l_@@_aitool_first_bool
+%    \end{macrocode}
+% \end{macro}
+%
+%   The keys of \cs{aiusage}.
+%    \begin{macrocode}
+\keys_define:nn { seiithesis / aiusage }
+  {
+    use     .tl_set:N = \l_@@_aiusage_use_tl,
+    parts   .tl_set:N = \l_@@_aiusage_parts_tl,
+    remarks .tl_set:N = \l_@@_aiusage_remarks_tl,
+  }
+\msg_new:nnn { seiithesis } { aiusage-outside-env }
+  {
+    The~ command~ #1~ can~ only~ be~ used~ inside~ the~ aiusagetable~
+    environment.
+  }
+%    \end{macrocode}
+%
+% \begin{macro}{\aitool}
+%   Start a new tool.
+%    \begin{macrocode}
+\NewDocumentCommand \aitool { m }
+  {
+    \bool_if:NTF \l_@@_aiusage_in_env_bool
+      {
+        \tl_set:Nn \l_@@_aitool_tl {#1}
+        \bool_set_true:N \l_@@_aitool_new_bool
+      }
+      { \msg_error:nnn { seiithesis } { aiusage-outside-env } { \aitool } }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\aiusage}
+%   Add a row; tools are separated by a \cs{midrule}, usages of the same
+%   tool by an \cs{addlinespace}.
+%    \begin{macrocode}
+\NewDocumentCommand \aiusage { m }
+  {
+    \bool_if:NTF \l_@@_aiusage_in_env_bool
+      {
+        \tl_clear:N \l_@@_aiusage_use_tl
+        \tl_clear:N \l_@@_aiusage_parts_tl
+        \tl_clear:N \l_@@_aiusage_remarks_tl
+        \keys_set:nn { seiithesis / aiusage } {#1}
+        \bool_if:NTF \l_@@_aitool_new_bool
+          {
+            \bool_if:NF \l_@@_aitool_first_bool
+              { \tl_put_right:Nn \l_@@_aiusage_body_tl { \midrule } }
+            \bool_set_false:N \l_@@_aitool_first_bool
+          }
+          {
+            \bool_if:NF \l_@@_aitool_first_bool
+              {
+                \tl_put_right:Nn \l_@@_aiusage_body_tl
+                  { \addlinespace }
+              }
+          }
+        \tl_put_right:Ne \l_@@_aiusage_body_tl
+          {
+            \bool_if:NT \l_@@_aitool_new_bool
+              { \exp_not:V \l_@@_aitool_tl }
+            & \exp_not:V \l_@@_aiusage_use_tl
+            & \exp_not:V \l_@@_aiusage_parts_tl
+            & \exp_not:V \l_@@_aiusage_remarks_tl
+            \exp_not:N \\
+          }
+        \bool_set_false:N \l_@@_aitool_new_bool
+      }
+      { \msg_error:nnn { seiithesis } { aiusage-outside-env } { \aiusage } }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_aiusage_cell:}
+%   Left-aligned cell with hyphenation: unlike \cs{raggedright}, the right
+%   margin only stretches by a limited amount.
+%   The zero-width space allows to hyphenate the first word, too.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_aiusage_cell:
+  {
+    \skip_set:Nn \rightskip { 0pt plus 2em }
+    \hspace { 0pt }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_aiusage_toolcell:}
+%   Left-aligned cell without hyphenation for the tool names.
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_aiusage_toolcell:
+  {
+    \raggedright
+    \arraybackslash
+    \int_set:Nn \hyphenpenalty { 10000 }
+  }
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{environment}{aiusagetable}
+%   Collect the rows; at the end, start an unnumbered chapter (or section)
+%   listed in the table of contents and typeset the rows in a
+%   \env{longtable} that repeats its header on every page.
+%    \begin{macrocode}
+\NewDocumentEnvironment { aiusagetable } { }
+  {
+    \tl_clear:N \l_@@_aiusage_body_tl
+    \tl_clear:N \l_@@_aitool_tl
+    \bool_set_true:N \l_@@_aiusage_in_env_bool
+    \bool_set_false:N \l_@@_aitool_new_bool
+    \bool_set_true:N \l_@@_aitool_first_bool
+  }
+  {
+    \bool_set_false:N \l_@@_aiusage_in_env_bool
+    \scr@ifundefinedorrelax { chapter }
+      { \addsec { \GetTranslation { AI-usage } } }
+      { \addchap { \GetTranslation { AI-usage } } }
+    \begin{longtable}
+      {
+        @{}
+        >{ \@@_aiusage_toolcell: }
+          p{ \dim_eval:n { .18\linewidth - \tabcolsep } }
+        >{ \@@_aiusage_cell: }
+          p{ \dim_eval:n { .32\linewidth - 2\tabcolsep } }
+        >{ \@@_aiusage_cell: }
+          p{ \dim_eval:n { .24\linewidth - 2\tabcolsep } }
+        >{ \@@_aiusage_cell: }
+          p{ \dim_eval:n { .26\linewidth - \tabcolsep } }
+        @{}
+      }
+      \toprule
+      \textbf { \GetTranslation { AI-tool } } &
+      \textbf { \GetTranslation { AI-form-of-use } } &
+      \textbf { \GetTranslation { AI-affected-parts } } &
+      \textbf { \GetTranslation { AI-remarks } } \\
+      \midrule
+      \endhead
+      \bottomrule
+      \endfoot
+      \tl_use:N \l_@@_aiusage_body_tl
+    \end{longtable}
+  }
+%    \end{macrocode}
+% \end{environment}
+%
 % \subsection{Research questions and summary boxes}
 %
 % We utilise the \pkg{ntheorem} package for defining new theorem environments
@@ -1838,6 +2051,11 @@
 \ProvideDictTranslation{university-of-passau}{University of Passau}
 \ProvideDictTranslation{up}{University of Passau}
 \ProvideDictTranslation{fim}{Faculty of Computer Science and Mathematics}
+\ProvideDictTranslation{AI-usage}{Use of AI-Based Tools}
+\ProvideDictTranslation{AI-tool}{AI-based tool}
+\ProvideDictTranslation{AI-form-of-use}{Form of use}
+\ProvideDictTranslation{AI-affected-parts}{Affected parts of the thesis}
+\ProvideDictTranslation{AI-remarks}{Remarks}
 %    \end{macrocode}
 %
 %    \begin{macrocode}
@@ -1889,6 +2107,11 @@
 \ProvideDictTranslation{university-of-passau}{Universität Passau}
 \ProvideDictTranslation{up}{Universität Passau}
 \ProvideDictTranslation{fim}{Fakultät für Informatik und Mathematik}
+\ProvideDictTranslation{AI-usage}{Verwendung KI-basierter Hilfsmittel}
+\ProvideDictTranslation{AI-tool}{KI-basiertes Hilfsmittel}
+\ProvideDictTranslation{AI-form-of-use}{Einsatzform}
+\ProvideDictTranslation{AI-affected-parts}{Betroffene Teile der Arbeit}
+\ProvideDictTranslation{AI-remarks}{Bemerkungen}
 %    \end{macrocode}
 %
 %    \begin{macrocode}

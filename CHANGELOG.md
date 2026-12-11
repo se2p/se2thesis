@@ -12,6 +12,7 @@ and this project adheres to
 - Add a `logoalignment` load-time option to choose whether the title-page
   logo is aligned to the `left`, `center`, or `right` of the page.  The
   default remains `right`.
+- Add an `aiusagetable` environment to declare the usage of AI-based tools.
 
 ## [v4.4.1] – 2026–04–03
 
