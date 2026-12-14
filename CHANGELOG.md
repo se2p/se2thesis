@@ -7,6 +7,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [v4.5.0] – 2026–12–14
+
 ### Added
 
 - Add a `logoalignment` load-time option to choose whether the title-page
@@ -17,6 +19,8 @@ and this project adheres to
 ### Changed
 
 - Retain the title-page vertical spacing when no logo is set (#26).
+- Update the TeX Live GitHub action to its latest version and fix the list of
+  TeX Live packages required for the CI builds.
 
 ## [v4.4.1] – 2026–04–03
 
@@ -317,7 +321,9 @@ These changes might be breaking changes!
 ### Added
 - First official release
 
-[Unreleased]: https://github.com/se2p/se2thesis/compare/v4.4.0...HEAD
+[Unreleased]: https://github.com/se2p/se2thesis/compare/v4.5.0...HEAD
+[v4.5.0]: https://github.com/se2p/se2thesis/compare/v4.4.1...v4.5.0
+[v4.4.1]: https://github.com/se2p/se2thesis/compare/v4.4.0...v4.4.1
 [v4.4.0]: https://github.com/se2p/se2thesis/compare/v4.4.0...v4.3.4
 [v4.3.4]: https://github.com/se2p/se2thesis/compare/v4.3.4...v4.3.3
 [v4.3.3]: https://github.com/se2p/se2thesis/compare/v4.3.3...v4.3.2
