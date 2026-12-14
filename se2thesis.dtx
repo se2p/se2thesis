@@ -1359,6 +1359,16 @@
 %    \end{macrocode}
 % \end{macro}
 %
+% Define a dimension for the title's vertical offset.
+% \begin{macro}{\l_@@_title_offset_dim}
+%    \begin{macrocode}
+\dim_if_exist:NF \l_@@_title_offset_dim
+  {
+    \dim_new:N \l_@@_title_offset_dim
+  }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}{\@maketitle}
 %   Redeclare the \cs{@maketitle} macro.
 %    \begin{macrocode}
@@ -1370,10 +1380,13 @@
       {
         \parbox{\textwidth}{\__@@_print_title:}
       }
+    \box_if_empty:NTF \l_@@_logo_box
+      { \dim_set_eq:NN \l_@@_title_offset_dim \l_@@_logo_height_dim }
+      { \dim_set:Nn \l_@@_title_offset_dim { \box_ht:N \l_@@_logo_box } }
     \null
-    \skip_vertical:n { 2.5 \box_ht:N \l_@@_logo_box }
+    \skip_vertical:n { 2.5 \l_@@_title_offset_dim }
     \box_use:N \l_@@_title_box
-    \skip_vertical:n { .5 \box_ht:N \l_@@_logo_box }
+    \skip_vertical:n { .5 \l_@@_title_offset_dim }
   \group_end:
   \@thanks\let\@thanks\@empty
 }

@@ -14,6 +14,10 @@ and this project adheres to
   default remains `right`.
 - Add an `aiusagetable` environment to declare the usage of AI-based tools.
 
+### Changed
+
+- Retain the title-page vertical spacing when no logo is set (#26).
+
 ## [v4.4.1] – 2026–04–03
 
 ### Fixed
